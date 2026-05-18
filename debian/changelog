@@ -1,3 +1,12 @@
+ros-jazzy-rosidlcpp-generator-core (0.5.0-1noble1) noble; urgency=medium
+
+  * debian/patches/fix-fmt-join-nlohmann-json-type.patch: Fix build failure
+    with fmt v10: fmt::join() cannot format nlohmann::json iterators directly;
+    call .get<std::vector<std::string>>() before passing to fmt::join() in
+    type_to_c_typename().
+
+ -- James Deng <deng.xifeng@163.com>  Sun, 18 May 2026 10:44:00 +0800
+
 ros-jazzy-rosidlcpp-generator-core (0.5.0-1noble) noble; urgency=high
 
 

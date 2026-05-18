@@ -1,0 +1,23 @@
+Description: Fix fmt::join incompatibility with nlohmann::json iterators under fmt v10
+ fmt v10 requires a formatter<T> specialization to format elements via
+ fmt::join. nlohmann::json iterators dereference to nlohmann::json values,
+ which have no such specialization, causing a static assertion failure at
+ compile time. Fix by calling .get<std::vector<std::string>>() to materialise
+ a typed vector before passing it to fmt::join, consistent with the pattern
+ already used in idl_structure_type_to_c_include_prefix().
+Author: James Deng <deng.xifeng@163.com>
+Forwarded: no
+Last-Update: 2026-05-18
+Index: b/src/rosidlcpp_generator_core/generator_utils.cpp
+===================================================================
+--- a/src/rosidlcpp_generator_core/generator_utils.cpp
++++ b/src/rosidlcpp_generator_core/generator_utils.cpp
+@@ -275,7 +275,7 @@ auto is_service_type(const nlohmann::jso
+  */
+ 
+ auto type_to_c_typename(const nlohmann::json& type) -> std::string {
+-  return fmt::format("{}__{}", fmt::join(type["namespaces"], "__"), type["name"].get<std::string>());
++  return fmt::format("{}__{}", fmt::join(type["namespaces"].get<std::vector<std::string>>(), "__"), type["name"].get<std::string>());
+ }
+ 
+ auto basetype_to_c(const nlohmann::json& type) -> std::string {
